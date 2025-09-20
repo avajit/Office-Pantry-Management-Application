@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Office Pantry Management - Invoice Generation</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F8FAFC;
+            color: #0F172A;
+            line-height: 1.5;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: white;
+            padding: 16px;
+            border-bottom: 1px solid #E2E8F0;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .back-btn {
+            background: none;
+            border: none;
+            color: #0B63D1;
+            font-size: 14px;
+            cursor: pointer;
+            padding: 8px 12px;
+            border-radius: 6px;
+            transition: background-color 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .back-btn:hover {
+            background-color: #EFF6FF;
+        }
+
+        .page-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: #0F172A;
+            flex: 1;
+            text-align: center;
+        }
+
+        .content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .left-panel {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .right-panel {
+            flex: 2;
+            min-width: 500px;
+        }
+
+        .month-selector {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid #E2E8F0;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: #374151;
+            margin-bottom: 8px;
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #E2E8F0;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            background: white;
+            transition: border-color 0.2s ease;
+        }
+
+        .form-select:focus {
+            outline: none;
+            border-color: #0B63D1;
+            box-shadow: 0 0 0 3px rgba(11, 99, 209, 0.1);
+        }
+
+        .invoice-preview {
+            background: white;
+            border-radius: 12px;
+            border: 1px solid #E2E8F0;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .invoice-header {
+            padding: 20px;
+            border-bottom: 1px solid #E2E8F0;
+            background: #F8FAFC;
+        }
+
+        .invoice-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #0F172A;
+            margin-bottom: 8px;
+        }
+
+        .invoice-details {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #64748B;
+        }
+
+        .invoice-table {
+            overflow-x: auto;
+        }
+
+        .table {
+            width: 100%;
+            font-size: 13px;
+            border-collapse: collapse;
+        }
+
+        .table th {
+            background: #F8FAFC;
+            padding: 12px 8px;
+            text-align: left;
+            font-weight: 600;
+            color: #374151;
+            border-bottom: 1px solid #E2E8F0;
+        }
+
+        .table td {
+            padding: 12px 8px;
+            border-bottom: 1px solid #F1F5F9;
+            vertical-align: middle;
+        }
+
+        .table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .table .text-right {
+            text-align: right;
+        }
+
+        .item-name {
+            font-weight: 500;
+            color: #0F172A;
+        }
+
+        .quantity {
+            color: #64748B;
+        }
+
+        .price {
+            color: #16A34A;
+            font-weight: 500;
+        }
+
+        .invoice-summary {
+            padding: 20px;
+            border-top: 2px solid #E2E8F0;
+            background: #F8FAFC;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .summary-row:last-child {
+            margin-bottom: 0;
+            padding-top: 8px;
+            border-top: 1px solid #E2E8F0;
+            font-weight: 600;
+            font-size: 16px;
+            color: #0F172A;
+        }
+
+        .summary-row .label {
+            color: #64748B;
+        }
+
+        .summary-row .value {
+            color: #16A34A;
+            font-weight: 500;
+        }
+
+        .summary-row:last-child .value {
+            color: #0F172A;
+            font-size: 18px;
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            flex: 1;
+            min-width: 150px;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background-color: #0B63D1;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #0F4C99;
+        }
+
+        .btn-secondary {
+            background-color: #16A34A;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #15803D;
+        }
+
+        .btn:disabled {
+            background-color: #E2E8F0;
+            color: #94A3B8;
+            cursor: not-allowed;
+        }
+
+        .btn-icon {
+            width: 16px;
+            height: 16px;
+            background: currentColor;
+            mask-size: contain;
+            mask-repeat: no-repeat;
+            mask-position: center;
+        }
+
+        .download-icon {
+            mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='currentColor'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z'/%3E%3C/svg%3E");
+        }
+
+        .email-icon {
+            mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='currentColor'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z'/%3E%3C/svg%3E");
+        }
+
+        /* Modal Styles */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .modal.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+
+        .modal.show .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-icon {
+            width: 48px;
+            height: 48px;
+            background: #16A34A;
+            border-radius: 50%;
+            margin: 0 auto 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #0F172A;
+            margin-bottom: 8px;
+        }
+
+        .modal-text {
+            font-size: 14px;
+            color: #64748B;
+            margin-bottom: 20px;
+        }
+
+        .modal-btn {
+            background: #0B63D1;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .modal-btn:hover {
+            background: #0F4C99;
+        }
+
+        .loading-spinner {
+            display: none;
+            width: 16px;
+            height: 16px;
+            border: 2px solid transparent;
+            border-top: 2px solid currentColor;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .btn.loading .btn-icon {
+            display: none;
+        }
+
+        .btn.loading .loading-spinner {
+            display: block;
+        }
+
+        /* Email Form Styles */
+        .email-form {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid #E2E8F0;
+            margin-bottom: 20px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #E2E8F0;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            margin-bottom: 16px;
+            transition: border-color 0.2s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #0B63D1;
+            box-shadow: 0 0 0 3px rgba(11, 99, 209, 0.1);
+        }
+
+        /* Responsive Styles */
+        @media (max-width: 768px) {
+            .content {
+                flex-direction: column;
+            }
+            
+            .left-panel, .right-panel {
+                width: 100%;
+                min-width: unset;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+            
+            .page-title {
+                font-size: 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .invoice-header, .invoice-summary {
+                padding: 15px;
+            }
+            
+            .table th, .table td {
+                padding: 8px 5px;
+            }
+            
+            .btn {
+                padding: 12px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <button class="back-btn" onclick="goBack()">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </button>
+            <h1 class="page-title">Invoice Generation</h1>
+        </div>
+
+        <div class="content">
+            <div class="left-panel">
+                <div class="month-selector">
+                    <div class="form-group">
+                        <label class="form-label" for="monthSelect">Select Month</label>
+                        <select id="monthSelect" class="form-select" onchange="updateInvoicePreview()">
+                            <option value="2025-01">January 2025</option>
+                            <option value="2024-12">December 2024</option>
+                            <option value="2024-11">November 2024</option>
+                            <option value="2024-10">October 2024</option>
+                            <option value="2024-09">September 2024</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="email-form" id="emailForm">
+                    <div class="form-group">
+                        <label class="form-label" for="emailInput">Email Address</label>
+                        <input type="email" id="emailInput" class="form-input" placeholder="Enter email address" value="accounting@company.com">
+                    </div>
+                    <button class="btn btn-secondary" onclick="sendEmail()">
+                        <div class="btn-icon email-icon"></div>
+                        <div class="loading-spinner"></div>
+                        <span>Send Email</span>
+                    </button>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="btn btn-primary" onclick="downloadPDF()">
+                        <div class="btn-icon download-icon"></div>
+                        <div class="loading-spinner"></div>
+                        <span>Download PDF</span>
+                    </button>
+                    <button class="btn btn-secondary" onclick="printInvoice()">
+                        <div class="btn-icon"></div>
+                        <span>Print Invoice</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="right-panel">
+                <div class="invoice-preview">
+                    <div class="invoice-header">
+                        <div class="invoice-title">Invoice Preview</div>
+                        <div class="invoice-details">
+                            <span id="invoiceNumber">Invoice #INV-2025-001</span>
+                            <span id="invoiceDate">January 2025</span>
+                        </div>
+                    </div>
+
+                    <div class="invoice-table">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Item</th>
+                                    <th class="text-right">Quantity</th>
+                                    <th class="text-right">Unit Price</th>
+                                    <th class="text-right">Subtotal</th>
+                                </tr>
+                            </thead>
+                            <tbody id="invoiceItems">
+                                <tr>
+                                    <td>
+                                        <div class="item-name">Tea</div>
+                                    </td>
+                                    <td class="text-right">
+                                        <span class="quantity">500</span>
+                                    </td>
+                                    <td class="text-right">
+                                        <span class="price">₹10</span>
+                                    </td>
+                                    <td class="text-right">
+                                        <span class="price">₹5,000</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div class="item-name">Coffee</div>
+                                    </td>
+                                    <td class="text-right">
+                                        <span class="quantity">300</span>
+                                    </td>
+                                    <td class="text-right">
+                                        <span class="price">₹15</span>
+                                    </td>
+                                    <td class="text-right">
+                                        <span class="price">₹4,500</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div class="item-name">Biscuits</div>
+                                    </td>
+                                    <td class="text-right">
+                                        <span class="quantity">75</span>
+                                    </td>
+                                    <td class="text-right">
+                                        <span class="price">₹20</span>
+                                    </td>
+                                    <td class="text-right">
+                                        <span class="price">₹1,500</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="invoice-summary">
+                        <div class="summary-row">
+                            <span class="label">Subtotal:</span>
+                            <span class="value" id="subtotal">₹11,000</span>
+                        </div>
+                        <div class="summary-row">
+                            <span class="label">Tax (10%):</span>
+                            <span class="value" id="tax">₹1,100</span>
+                        </div>
+                        <div class="summary-row">
+                            <span class="label">Total Amount:</span>
+                            <span class="value" id="total">₹12,100</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Success Modal -->
+        <div class="modal" id="successModal">
+            <div class="modal-content">
+                <div class="modal-icon">✅</div>
+                <div class="modal-title" id="modalTitle">Invoice Generated Successfully</div>
+                <div class="modal-text" id="modalText">Your invoice has been generated and is ready for download.</div>
+                <button class="modal-btn" onclick="closeModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const monthlyData = {
+            '2025-01': {
+                invoiceNumber: 'INV-2025-001',
+                items: {
+                    tea: { quantity: 500, price: 10 },
+                    coffee: { quantity: 300, price: 15 },
+                    biscuits: { quantity: 75, price: 20 }
+                }
+            },
+            '2024-12': {
+                invoiceNumber: 'INV-2024-012',
+                items: {
+                    tea: { quantity: 450, price: 10 },
+                    coffee: { quantity: 280, price: 15 },
+                    biscuits: { quantity: 60, price: 20 }
+                }
+            },
+            '2024-11': {
+                invoiceNumber: 'INV-2024-011',
+                items: {
+                    tea: { quantity: 520, price: 10 },
+                    coffee: { quantity: 310, price: 15 },
+                    biscuits: { quantity: 85, price: 20 }
+                }
+            },
+            '2024-10': {
+                invoiceNumber: 'INV-2024-010',
+                items: {
+                    tea: { quantity: 480, price: 9 },
+                    coffee: { quantity: 290, price: 14 },
+                    biscuits: { quantity: 70, price: 18 }
+                }
+            },
+            '2024-09': {
+                invoiceNumber: 'INV-2024-009',
+                items: {
+                    tea: { quantity: 510, price: 9 },
+                    coffee: { quantity: 320, price: 14 },
+                    biscuits: { quantity: 90, price: 18 }
+                }
+            }
+        };
+
+        function updateInvoicePreview() {
+            const selectedMonth = document.getElementById('monthSelect').value;
+            const data = monthlyData[selectedMonth];
+            const monthName = document.getElementById('monthSelect').selectedOptions[0].text;
+            
+            // Update invoice number and date
+            document.getElementById('invoiceNumber').textContent = `Invoice #${data.invoiceNumber}`;
+            document.getElementById('invoiceDate').textContent = monthName;
+            
+            // Update table data
+            const tbody = document.getElementById('invoiceItems');
+            tbody.innerHTML = '';
+            
+            let subtotal = 0;
+            
+            Object.entries(data.items).forEach(([item, details]) => {
+                const itemTotal = details.quantity * details.price;
+                subtotal += itemTotal;
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>
+                        <div class="item-name">${item.charAt(0).toUpperCase() + item.slice(1)}</div>
+                    </td>
+                    <td class="text-right">
+                        <span class="quantity">${details.quantity}</span>
+                    </td>
+                    <td class="text-right">
+                        <span class="price">₹${details.price}</span>
+                    </td>
+                    <td class="text-right">
+                        <span class="price">₹${itemTotal.toLocaleString()}</span>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+            
+            // Update summary
+            const tax = Math.round(subtotal * 0.1);
+            const total = subtotal + tax;
+            
+            document.getElementById('subtotal').textContent = `₹${subtotal.toLocaleString()}`;
+            document.getElementById('tax').textContent = `₹${tax.toLocaleString()}`;
+            document.getElementById('total').textContent = `₹${total.toLocaleString()}`;
+        }
+
+        function downloadPDF() {
+            const btn = event.target.closest('.btn');
+            btn.classList.add('loading');
+            btn.disabled = true;
+            
+            setTimeout(() => {
+                btn.classList.remove('loading');
+                btn.disabled = false;
+                
+                // Create a PDF download (simulated)
+                const selectedMonth = document.getElementById('monthSelect').value;
+                const data = monthlyData[selectedMonth];
+                const monthName = document.getElementById('monthSelect').selectedOptions[0].text;
+                
+                showModal('PDF Downloaded', `Invoice ${data.invoiceNumber} for ${monthName} has been downloaded.`);
+            }, 2000);
+        }
+
+        function sendEmail() {
+            const btn = event.target.closest('.btn');
+            const emailInput = document.getElementById('emailInput');
+            const email = emailInput.value;
+            
+            // Simple email validation
+            if (!email || !email.includes('@')) {
+                showModal('Error', 'Please enter a valid email address.');
+                return;
+            }
+            
+            btn.classList.add('loading');
+            btn.disabled = true;
+            
+            setTimeout(() => {
+                btn.classList.remove('loading');
+                btn.disabled = false;
+                
+                const selectedMonth = document.getElementById('monthSelect').value;
+                const data = monthlyData[selectedMonth];
+                const monthName = document.getElementById('monthSelect').selectedOptions[0].text;
+                
+                showModal('Email Sent', `Invoice ${data.invoiceNumber} for ${monthName} has been sent to ${email}.`);
+            }, 1500);
+        }
+
+        function printInvoice() {
+            const invoiceElement = document.querySelector('.invoice-preview');
+            const originalContents = document.body.innerHTML;
+            
+            // Create a print-friendly version
+            const printContents = invoiceElement.innerHTML;
+            document.body.innerHTML = printContents;
+            
+            // Add some print-specific styles
+            const style = document.createElement('style');
+            style.innerHTML = `
+                body { font-family: Arial, sans-serif; padding: 20px; }
+                .invoice-header { background: #f0f0f0 !important; }
+                .invoice-summary { background: #f0f0f0 !important; }
+                .table th { background: #e0e0e0 !important; }
+            `;
+            document.head.appendChild(style);
+            
+            window.print();
+            
+            // Restore original content
+            document.body.innerHTML = originalContents;
+            location.reload(); // Reload to restore functionality
+        }
+
+        function showModal(title, text) {
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalText').textContent = text;
+            document.getElementById('successModal').classList.add('show');
+        }
+
+        function closeModal() {
+            document.getElementById('successModal').classList.remove('show');
+        }
+
+        // Initialize with current month
+        document.addEventListener('DOMContentLoaded', function() {
+            updateInvoicePreview();
+
+            // Close modal when clicking outside
+            document.getElementById('successModal').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    closeModal();
+                }
+            });
+
+            // Add keyboard event for accessibility
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    closeModal();
+                }
+            });
+        });
+
+        function goBack() {
+            // Navigate back to vendor dashboard
+            window.location.href = 'pantry-vendor-dashboard.html';
+        }
+    </script>
+</body>
+</html>

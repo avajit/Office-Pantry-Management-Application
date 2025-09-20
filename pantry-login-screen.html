@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Office Pantry Management - Login</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F8FAFC;
+            color: #0F172A;
+            line-height: 1.5;
+            min-height: 100vh;
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+
+        .mobile-container {
+            width: 100%;
+            min-height: 100vh;
+            max-width: 100%;
+            margin: 0 auto;
+            background-color: #F8FAFC;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        /* Desktop and larger screens */
+        @media (min-width: 768px) {
+            .mobile-container {
+                max-width: 500px;
+                margin: 0 auto;
+                min-height: 100vh;
+                box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+            }
+        }
+        
+        /* Very large screens */
+        @media (min-width: 1200px) {
+            .mobile-container {
+                max-width: 600px;
+            }
+        }
+
+        .content {
+            padding: 48px 24px 24px;
+            min-height: calc(100vh - 48px);
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        /* Responsive padding */
+        @media (min-width: 768px) {
+            .content {
+                padding: 60px 40px 40px;
+                min-height: calc(100vh - 100px);
+            }
+        }
+        
+        @media (min-width: 1200px) {
+            .content {
+                padding: 80px 60px 60px;
+                min-height: calc(100vh - 140px);
+            }
+        }
+
+        .logo-section {
+            text-align: center;
+            margin-bottom: 48px;
+        }
+        
+        @media (min-width: 768px) {
+            .logo-section {
+                margin-bottom: 60px;
+            }
+        }
+
+        .logo {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #0B63D1, #16A34A);
+            border-radius: 20px;
+            margin: 0 auto 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            font-weight: 600;
+            color: white;
+        }
+        
+        @media (min-width: 768px) {
+            .logo {
+                width: 100px;
+                height: 100px;
+                font-size: 40px;
+                border-radius: 24px;
+            }
+        }
+
+        .app-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: #0F172A;
+            margin-bottom: 8px;
+        }
+        
+        @media (min-width: 768px) {
+            .app-title {
+                font-size: 32px;
+            }
+        }
+
+        .app-subtitle {
+            font-size: 14px;
+            color: #64748B;
+        }
+        
+        @media (min-width: 768px) {
+            .app-subtitle {
+                font-size: 16px;
+            }
+        }
+
+        .role-toggle {
+            display: flex;
+            background: white;
+            border-radius: 12px;
+            padding: 4px;
+            margin-bottom: 32px;
+            border: 1px solid #E2E8F0;
+        }
+
+        .role-option {
+            flex: 1;
+            padding: 12px 16px;
+            text-align: center;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            border: none;
+            background: none;
+            font-family: inherit;
+        }
+
+        .role-option.active {
+            background-color: #0B63D1;
+            color: white;
+        }
+
+        .role-option:not(.active) {
+            color: #64748B;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: #374151;
+            margin-bottom: 8px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 16px;
+            border: 1px solid #E2E8F0;
+            border-radius: 12px;
+            font-size: 16px;
+            font-family: inherit;
+            background: white;
+            transition: border-color 0.2s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #0B63D1;
+            box-shadow: 0 0 0 3px rgba(11, 99, 209, 0.1);
+        }
+
+        .forgot-password {
+            text-align: right;
+            margin-bottom: 32px;
+        }
+
+        .forgot-password a {
+            color: #0B63D1;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 16px;
+            background-color: #0B63D1;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 16px;
+            font-family: inherit;
+            transition: background-color 0.2s ease;
+        }
+
+        .btn-primary:hover {
+            background-color: #0F4C99;
+        }
+
+        .btn-secondary {
+            width: 100%;
+            padding: 16px;
+            background: transparent;
+            color: #0B63D1;
+            border: 1px solid #0B63D1;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 24px;
+            font-family: inherit;
+            transition: all 0.2s ease;
+        }
+
+        .btn-secondary:hover {
+            background-color: #0B63D1;
+            color: white;
+        }
+
+        .demo-accounts {
+            background: #EFF6FF;
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            border: 1px solid #DBEAFE;
+        }
+
+        .demo-accounts h4 {
+            font-size: 14px;
+            font-weight: 600;
+            color: #0F172A;
+            margin-bottom: 8px;
+        }
+
+        .demo-accounts p {
+            font-size: 12px;
+            color: #64748B;
+            margin-bottom: 4px;
+        }
+
+        .footer {
+            margin-top: auto;
+            text-align: center;
+            font-size: 12px;
+            color: #64748B;
+            padding: 24px 0;
+            background: #F8FAFC;
+            border-top: 1px solid #F1F5F9;
+            flex-shrink: 0;
+        }
+        
+        @media (min-width: 768px) {
+            .footer {
+                padding: 32px 0;
+                font-size: 14px;
+            }
+        }
+
+        @media (max-height: 700px) {
+            .content {
+                padding: 24px 24px 16px;
+                min-height: calc(100vh - 80px);
+            }
+            .logo-section {
+                margin-bottom: 24px;
+            }
+            .form-group {
+                margin-bottom: 16px;
+            }
+            .footer {
+                padding: 16px 0;
+                font-size: 11px;
+            }
+        }
+        
+        @media (max-height: 600px) {
+        
+        /* 100% zoom optimization - Full HD and similar displays */
+        @media (min-width: 1366px) and (max-width: 1919px) {
+            .mobile-container {
+                max-width: 480px;
+                min-height: 100vh;
+            }
+            .content {
+                padding: 48px 32px 32px;
+                min-height: calc(100vh - 80px);
+            }
+            .logo-section {
+                margin-bottom: 40px;
+            }
+            .logo {
+                width: 80px;
+                height: 80px;
+                font-size: 32px;
+            }
+            .app-title {
+                font-size: 24px;
+            }
+            .app-subtitle {
+                font-size: 14px;
+            }
+            .btn-secondary {
+                display: none;
+            }
+        }
+        
+        /* Ultra-wide displays at 100% zoom */
+        @media (min-width: 1920px) {
+            .mobile-container {
+                max-width: 550px;
+                min-height: 100vh;
+            }
+            .content {
+                padding: 60px 40px 40px;
+                min-height: calc(100vh - 100px);
+            }
+            .logo-section {
+                margin-bottom: 48px;
+            }
+            .logo {
+                width: 90px;
+                height: 90px;
+                font-size: 36px;
+            }
+            .app-title {
+                font-size: 28px;
+            }
+            .app-subtitle {
+                font-size: 16px;
+            }
+            .btn-secondary {
+                display: none;
+            }
+        }
+        
+        /* 100% zoom optimization - Full HD and similar displays */
+        @media (min-width: 1366px) and (max-width: 1919px) {
+            .mobile-container {
+                max-width: 480px;
+                min-height: 100vh;
+            }
+            .content {
+                padding: 48px 32px 32px;
+                min-height: calc(100vh - 80px);
+            }
+            .logo-section {
+                margin-bottom: 40px;
+            }
+            .logo {
+                width: 80px;
+                height: 80px;
+                font-size: 32px;
+            }
+            .app-title {
+                font-size: 24px;
+            }
+            .app-subtitle {
+                font-size: 14px;
+            }
+            .btn-secondary {
+                display: none;
+            }
+        }
+        
+        /* Ultra-wide displays at 100% zoom */
+        @media (min-width: 1920px) {
+            .mobile-container {
+                max-width: 550px;
+                min-height: 100vh;
+            }
+            .content {
+                padding: 60px 40px 40px;
+                min-height: calc(100vh - 100px);
+            }
+            .logo-section {
+                margin-bottom: 48px;
+            }
+            .logo {
+                width: 90px;
+                height: 90px;
+                font-size: 36px;
+            }
+            .app-title {
+                font-size: 28px;
+            }
+            .app-subtitle {
+                font-size: 16px;
+            }
+            .btn-secondary {
+                display: none;
+            }
+        }
+            .logo {
+                width: 60px;
+                height: 60px;
+                font-size: 24px;
+            }
+            .app-title {
+                font-size: 20px;
+            }
+            .demo-accounts {
+                margin-bottom: 16px;
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="mobile-container">
+        <div class="content">
+            <div class="logo-section">
+                <div class="logo">P</div>
+                <h1 class="app-title">Office Pantry</h1>
+                <p class="app-subtitle">Management System</p>
+            </div>
+
+            <div class="role-toggle">
+                <button class="role-option active" onclick="selectRole('admin')">Admin</button>
+                <button class="role-option" onclick="selectRole('vendor')">Vendor</button>
+            </div>
+
+            <form>
+                <div class="form-group">
+                    <label class="form-label" for="email">Email Address</label>
+                    <input type="email" id="email" class="form-input" placeholder="Enter your email" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="password">Password</label>
+                    <input type="password" id="password" class="form-input" placeholder="Enter your password" required>
+                </div>
+
+                <div class="forgot-password">
+                    <a href="#" onclick="showForgotPassword()">Forgot Password?</a>
+                </div>
+
+                <button type="submit" class="btn-primary" onclick="signIn(event)">Sign In</button>
+                <button type="button" class="btn-secondary" onclick="showSignUp()">Sign Up</button>
+            </form>
+
+            <div class="footer">
+                © 2025 Techwalnut
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedRole = 'admin';
+
+        function selectRole(role) {
+            selectedRole = role;
+            const buttons = document.querySelectorAll('.role-option');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        function signIn(event) {
+            event.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            if (email && password) {
+                if (selectedRole === 'admin') {
+                    // Redirect to Admin Dashboard
+                    window.location.href = 'pantry-admin-dashboard.html';
+                } else {
+                    // Redirect to Vendor Dashboard
+                    window.location.href = 'pantry-vendor-dashboard.html';
+                }
+            } else {
+                alert('Please fill in all fields');
+            }
+        }
+
+        function showSignUp() {
+            // Hide login form and show signup form
+            const loginForm = document.querySelector('form');
+            const signUpBtn = document.querySelector('.btn-secondary');
+            
+            loginForm.innerHTML = `
+                <div class="form-group">
+                    <label class="form-label" for="fullName">Full Name</label>
+                    <input type="text" id="fullName" class="form-input" placeholder="Enter your full name" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="email">Email Address</label>
+                    <input type="email" id="email" class="form-input" placeholder="Enter your email" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="password">Password</label>
+                    <input type="password" id="password" class="form-input" placeholder="Create a password" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="confirmPassword">Confirm Password</label>
+                    <input type="password" id="confirmPassword" class="form-input" placeholder="Confirm your password" required>
+                </div>
+
+                <button type="submit" class="btn-primary" onclick="handleSignUp(event)">Create Account</button>
+                <button type="button" class="btn-secondary" onclick="showLogin()">Back to Login</button>
+            `;
+            
+            // Update page title
+            document.querySelector('.app-subtitle').textContent = 'Create New Account';
+        }
+
+        function showLogin() {
+            // Restore login form
+            const loginForm = document.querySelector('form');
+            
+            loginForm.innerHTML = `
+                <div class="form-group">
+                    <label class="form-label" for="email">Email Address</label>
+                    <input type="email" id="email" class="form-input" placeholder="Enter your email" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="password">Password</label>
+                    <input type="password" id="password" class="form-input" placeholder="Enter your password" required>
+                </div>
+
+                <div class="forgot-password">
+                    <a href="#" onclick="showForgotPassword()">Forgot Password?</a>
+                </div>
+
+                <button type="submit" class="btn-primary" onclick="signIn(event)">Sign In</button>
+                <button type="button" class="btn-secondary" onclick="showSignUp()">Sign Up</button>
+            `;
+            
+            // Restore page title
+            document.querySelector('.app-subtitle').textContent = 'Management System';
+        }
+
+        function showForgotPassword() {
+            // Hide login form and show forgot password form
+            const loginForm = document.querySelector('form');
+            
+            loginForm.innerHTML = `
+                <div class="form-group">
+                    <label class="form-label" for="resetEmail">Email Address</label>
+                    <input type="email" id="resetEmail" class="form-input" placeholder="Enter your email address" required>
+                </div>
+
+                <div style="background: #EFF6FF; padding: 12px; border-radius: 8px; margin-bottom: 16px; border: 1px solid #DBEAFE;">
+                    <p style="font-size: 12px; color: #1E40AF; margin: 0;">
+                        We'll send you a password reset link to your email address.
+                    </p>
+                </div>
+
+                <button type="submit" class="btn-primary" onclick="handleForgotPassword(event)">Send Reset Link</button>
+                <button type="button" class="btn-secondary" onclick="showLogin()">Back to Login</button>
+            `;
+            
+            // Update page title
+            document.querySelector('.app-subtitle').textContent = 'Reset Your Password';
+        }
+
+        function handleSignUp(event) {
+            event.preventDefault();
+            const fullName = document.getElementById('fullName').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            
+            if (!fullName || !email || !password || !confirmPassword) {
+                alert('Please fill in all fields');
+                return;
+            }
+            
+            if (password !== confirmPassword) {
+                alert('Passwords do not match');
+                return;
+            }
+            
+            if (password.length < 6) {
+                alert('Password must be at least 6 characters long');
+                return;
+            }
+            
+            // Show success message
+            alert(`Account created successfully for ${fullName}!\nYou can now sign in with your credentials.`);
+            
+            // Return to login form
+            showLogin();
+            
+            // Pre-fill the email
+            setTimeout(() => {
+                document.getElementById('email').value = email;
+            }, 100);
+        }
+
+        function handleForgotPassword(event) {
+            event.preventDefault();
+            const email = document.getElementById('resetEmail').value;
+            
+            if (!email) {
+                alert('Please enter your email address');
+                return;
+            }
+            
+            // Simulate sending reset email
+            const btn = event.target;
+            const originalText = btn.textContent;
+            
+            btn.textContent = 'Sending...';
+            btn.disabled = true;
+            
+            setTimeout(() => {
+                alert(`Password reset link has been sent to ${email}\n\nPlease check your email and follow the instructions to reset your password.`);
+                
+                btn.textContent = originalText;
+                btn.disabled = false;
+                
+                // Return to login form
+                showLogin();
+            }, 2000);
+        }
+
+        // Auto-fill demo credentials when clicking on demo accounts
+        document.querySelector('.demo-accounts').addEventListener('click', function(e) {
+            if (e.target.tagName === 'P' && e.target.textContent.includes('admin@pantry')) {
+                document.getElementById('email').value = 'admin@pantry';
+                document.getElementById('password').value = 'demo123';
+                selectRole('admin');
+                document.querySelector('.role-option').click();
+            } else if (e.target.tagName === 'P' && e.target.textContent.includes('vendor@pantry')) {
+                document.getElementById('email').value = 'vendor@pantry';
+                document.getElementById('password').value = 'demo123';
+                selectRole('vendor');
+                document.querySelectorAll('.role-option')[1].click();
+            }
+        });
+    </script>
+</body>
+</html>

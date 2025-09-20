@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Office Pantry Management - Reports & Analytics</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #0B63D1;
+            --primary-dark: #0F4C99;
+            --success: #16A34A;
+            --warning: #D97706;
+            --danger: #DC2626;
+            --gray-50: #F8FAFC;
+            --gray-100: #F1F5F9;
+            --gray-200: #E2E8F0;
+            --gray-300: #CBD5E1;
+            --gray-400: #94A3B8;
+            --gray-500: #64748B;
+            --gray-600: #475569;
+            --gray-700: #334155;
+            --gray-800: #1E293B;
+            --gray-900: #0F172A;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --border-radius: 12px;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--gray-50);
+            color: var(--gray-900);
+            line-height: 1.5;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: white;
+            padding: 16px 24px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .back-btn {
+            background: var(--gray-100);
+            color: var(--primary);
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .back-btn:hover {
+            background: var(--gray-200);
+            color: var(--primary-dark);
+        }
+
+        .page-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--gray-900);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .notification-btn, .user-profile {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--gray-100);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .notification-btn:hover, .user-profile:hover {
+            background: var(--gray-200);
+        }
+
+        .notification-btn i {
+            color: var(--gray-600);
+        }
+
+        .user-profile {
+            background: var(--primary);
+            color: white;
+            font-weight: 600;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 24px;
+        }
+
+        .main-content {
+            grid-column: span 12;
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 24px;
+        }
+
+        .kpi-section {
+            grid-column: span 12;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 16px;
+        }
+
+        .kpi-card {
+            background: white;
+            padding: 24px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            text-align: center;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--primary);
+        }
+
+        .kpi-card.highlight::before {
+            background: var(--success);
+        }
+
+        .kpi-card .number {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary);
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .kpi-card.highlight .number {
+            color: var(--success);
+        }
+
+        .kpi-card .label {
+            font-size: 14px;
+            color: var(--gray-500);
+            font-weight: 500;
+        }
+
+        .kpi-card .trend {
+            margin-top: 12px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+
+        .trend.up {
+            color: var(--success);
+        }
+
+        .trend.down {
+            color: var(--danger);
+        }
+
+        .charts-section {
+            grid-column: span 12;
+            display: grid;
+            grid-template-columns: repeat(1, 1fr);
+            gap: 24px;
+        }
+
+        @media (min-width: 992px) {
+            .charts-section {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .chart-card {
+            background: white;
+            padding: 24px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+
+        .chart-card:hover {
+            box-shadow: var(--shadow-lg);
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .chart-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--gray-900);
+        }
+
+        .chart-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .chart-action-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: var(--gray-100);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .chart-action-btn:hover {
+            background: var(--gray-200);
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+
+        .filters-section {
+            grid-column: span 12;
+            background: white;
+            padding: 24px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+        }
+
+        .filters-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--gray-900);
+            margin-bottom: 16px;
+        }
+
+        .filters-grid {
+            display: grid;
+            grid-template-columns: repeat(1, 1fr);
+            gap: 16px;
+        }
+
+        @media (min-width: 768px) {
+            .filters-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .filter-label {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--gray-700);
+        }
+
+        .filter-select, .filter-input {
+            padding: 12px 16px;
+            border: 1px solid var(--gray-300);
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            background: white;
+            transition: var(--transition);
+        }
+
+        .filter-select:focus, .filter-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(11, 99, 209, 0.1);
+        }
+
+        .date-range-inputs {
+            display: flex;
+            gap: 12px;
+        }
+
+        .actions-section {
+            grid-column: span 12;
+            background: white;
+            padding: 24px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+        }
+
+        .actions-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--gray-900);
+            margin-bottom: 20px;
+        }
+
+        .actions-grid {
+            display: grid;
+            grid-template-columns: repeat(1, 1fr);
+            gap: 24px;
+        }
+
+        @media (min-width: 768px) {
+            .actions-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .export-card, .schedule-card {
+            background: var(--gray-50);
+            padding: 20px;
+            border-radius: var(--border-radius);
+            border: 1px solid var(--gray-200);
+        }
+
+        .export-header, .schedule-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .export-icon, .schedule-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .schedule-icon {
+            background: var(--success);
+        }
+
+        .export-title, .schedule-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--gray-900);
+        }
+
+        .export-description, .schedule-description {
+            font-size: 14px;
+            color: var(--gray-500);
+            margin-bottom: 16px;
+        }
+
+        .export-btn {
+            width: 100%;
+            padding: 12px 16px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .export-btn:hover {
+            background: var(--primary-dark);
+        }
+
+        .export-btn.loading {
+            opacity: 0.8;
+            pointer-events: none;
+        }
+
+        .schedule-toggle {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-top: 1px solid var(--gray-200);
+            margin-top: 16px;
+        }
+
+        .toggle-label {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--gray-800);
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 26px;
+            background: var(--gray-300);
+            border-radius: 13px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .toggle-switch.active {
+            background: var(--success);
+        }
+
+        .toggle-slider {
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            transition: var(--transition);
+        }
+
+        .toggle-switch.active .toggle-slider {
+            transform: translateX(24px);
+        }
+
+        .schedule-config {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .schedule-config.expanded {
+            max-height: 200px;
+            margin-top: 16px;
+        }
+
+        .schedule-config label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--gray-700);
+            margin-bottom: 8px;
+        }
+
+        .schedule-config select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--gray-300);
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            margin-bottom: 12px;
+        }
+
+        .loading-spinner {
+            display: none;
+            width: 16px;
+            height: 16px;
+            border: 2px solid transparent;
+            border-top: 2px solid currentColor;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .notification-toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            padding: 16px 24px;
+            background: white;
+            color: var(--gray-800);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .notification-toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .notification-toast.success {
+            border-left: 4px solid var(--success);
+        }
+
+        .notification-toast.error {
+            border-left: 4px solid var(--danger);
+        }
+
+        .notification-toast.info {
+            border-left: 4px solid var(--primary);
+        }
+
+        .notification-icon {
+            font-size: 20px;
+        }
+
+        .success .notification-icon {
+            color: var(--success);
+        }
+
+        .error .notification-icon {
+            color: var(--danger);
+        }
+
+        .info .notification-icon {
+            color: var(--primary);
+        }
+
+        .notification-content {
+            flex: 1;
+        }
+
+        .notification-title {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .notification-close {
+            cursor: pointer;
+            color: var(--gray-500);
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .container {
+                padding: 16px;
+            }
+            
+            .header {
+                padding: 12px 16px;
+            }
+            
+            .page-title {
+                font-size: 20px;
+            }
+            
+            .kpi-card {
+                padding: 16px;
+            }
+            
+            .kpi-card .number {
+                font-size: 24px;
+            }
+            
+            .chart-card, .filters-section, .actions-section {
+                padding: 16px;
+            }
+            
+            .chart-container {
+                height: 250px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .dashboard {
+                gap: 16px;
+            }
+            
+            .kpi-section {
+                grid-template-columns: 1fr;
+            }
+            
+            .charts-section {
+                grid-template-columns: 1fr;
+            }
+            
+            .filters-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .actions-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .date-range-inputs {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <button class="back-btn" onclick="goBack()">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </button>
+            <h1 class="page-title">Reports & Analytics</h1>
+            <div class="header-actions">
+                <div class="notification-btn">
+                    <i class="fas fa-bell"></i>
+                </div>
+                <div class="user-profile">A</div>
+            </div>
+        </div>
+
+        <div class="dashboard">
+            <div class="main-content">
+                <div class="kpi-section">
+                    <div class="kpi-card">
+                        <span class="number">95</span>
+                        <div class="label">Avg Daily Usage</div>
+                        <div class="trend up">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>5.2% from last week</span>
+                        </div>
+                    </div>
+                    <div class="kpi-card highlight">
+                        <span class="number">Wednesday</span>
+                        <div class="label">Peak Day</div>
+                        <div class="trend up">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>18% higher than average</span>
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <span class="number">3,200</span>
+                        <div class="label">Total This Month</div>
+                        <div class="trend up">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>12% from last month</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="charts-section">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <div class="chart-title">Weekly Tea vs Coffee Consumption</div>
+                            <div class="chart-actions">
+                                <div class="chart-action-btn" title="Download chart">
+                                    <i class="fas fa-download"></i>
+                                </div>
+                                <div class="chart-action-btn" title="View fullscreen">
+                                    <i class="fas fa-expand"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="consumptionChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <div class="chart-title">Item Distribution</div>
+                            <div class="chart-actions">
+                                <div class="chart-action-btn" title="Download chart">
+                                    <i class="fas fa-download"></i>
+                                </div>
+                                <div class="chart-action-btn" title="View fullscreen">
+                                    <i class="fas fa-expand"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="distributionChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="filters-section">
+                    <div class="filters-title">Filters</div>
+                    <div class="filters-grid">
+                        <div class="filter-group">
+                            <label class="filter-label">Date Range</label>
+                            <select class="filter-select" id="dateRange">
+                                <option value="7">Last 7 days</option>
+                                <option value="30" selected>Last 30 days</option>
+                                <option value="90">Last 3 months</option>
+                                <option value="custom">Custom Range</option>
+                            </select>
+                        </div>
+                        
+                        <div class="filter-group" id="customDateRange" style="display: none;">
+                            <label class="filter-label">Custom Range</label>
+                            <div class="date-range-inputs">
+                                <input type="date" class="filter-input" id="startDate">
+                                <input type="date" class="filter-input" id="endDate">
+                            </div>
+                        </div>
+                        
+                        <div class="filter-group">
+                            <label class="filter-label">Item Type</label>
+                            <select class="filter-select" id="itemType">
+                                <option value="all">All Items</option>
+                                <option value="tea">Tea</option>
+                                <option value="coffee">Coffee</option>
+                                <option value="biscuits">Biscuits</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="actions-section">
+                    <div class="actions-title">Export & Automation</div>
+                    <div class="actions-grid">
+                        <div class="export-card">
+                            <div class="export-header">
+                                <div class="export-icon">
+                                    <i class="fas fa-file-export"></i>
+                                </div>
+                                <div class="export-title">Export Data</div>
+                            </div>
+                            <div class="export-description">
+                                Export your reports in CSV format for further analysis or sharing with your team.
+                            </div>
+                            <button class="export-btn" id="exportCSV">
+                                <div class="loading-spinner"></div>
+                                <i class="fas fa-download"></i>
+                                <span>Export CSV</span>
+                            </button>
+                        </div>
+                        
+                        <div class="schedule-card">
+                            <div class="schedule-header">
+                                <div class="schedule-icon">
+                                    <i class="fas fa-calendar-alt"></i>
+                                </div>
+                                <div class="schedule-title">Automated Reports</div>
+                            </div>
+                            <div class="schedule-description">
+                                Schedule monthly reports to be automatically generated and sent to your email.
+                            </div>
+                            
+                            <div class="schedule-toggle">
+                                <span class="toggle-label">Schedule Monthly Report</span>
+                                <div class="toggle-switch" id="scheduleToggle">
+                                    <div class="toggle-slider"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="schedule-config" id="scheduleConfig">
+                                <label>Send reports on:</label>
+                                <select id="reportDay">
+                                    <option value="1">1st of each month</option>
+                                    <option value="15">15th of each month</option>
+                                    <option value="last">Last day of month</option>
+                                </select>
+                                
+                                <label>Send to email:</label>
+                                <input type="email" class="filter-input" id="reportEmail" placeholder="your.email@example.com">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="notification-toast" id="notificationToast">
+        <div class="notification-icon">
+            <i class="fas fa-check-circle"></i>
+        </div>
+        <div class="notification-content">
+            <div class="notification-title" id="toastTitle">Success</div>
+            <div class="notification-message" id="toastMessage">Operation completed successfully.</div>
+        </div>
+        <div class="notification-close" id="toastClose">
+            <i class="fas fa-times"></i>
+        </div>
+    </div>
+
+    <script>
+        // Initialize charts
+        let consumptionChart, distributionChart;
+        
+        function initCharts() {
+            const consumptionCtx = document.getElementById('consumptionChart').getContext('2d');
+            consumptionChart = new Chart(consumptionCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    datasets: [
+                        {
+                            label: 'Tea',
+                            data: [65, 75, 85, 95, 80, 70, 88],
+                            backgroundColor: '#16A34A',
+                            borderRadius: 4,
+                        },
+                        {
+                            label: 'Coffee',
+                            data: [45, 50, 65, 75, 60, 55, 70],
+                            backgroundColor: '#D97706',
+                            borderRadius: 4,
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 20
+                            }
+                        }
+                    }
+                }
+            });
+            
+            const distributionCtx = document.getElementById('distributionChart').getContext('2d');
+            distributionChart = new Chart(distributionCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Tea', 'Coffee', 'Biscuits'],
+                    datasets: [{
+                        data: [50, 30, 20],
+                        backgroundColor: [
+                            '#16A34A',
+                            '#D97706',
+                            '#DC2626'
+                        ],
+                        borderWidth: 0,
+                        hoverOffset: 12
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                        }
+                    },
+                    cutout: '70%'
+                }
+            });
+        }
+        
+        // Toast notification system
+        function showToast(title, message, type = 'success') {
+            const toast = document.getElementById('notificationToast');
+            const toastTitle = document.getElementById('toastTitle');
+            const toastMessage = document.getElementById('toastMessage');
+            
+            toastTitle.textContent = title;
+            toastMessage.textContent = message;
+            
+            toast.className = 'notification-toast';
+            toast.classList.add(type, 'show');
+            
+            setTimeout(() => {
+                hideToast();
+            }, 5000);
+        }
+        
+        function hideToast() {
+            const toast = document.getElementById('notificationToast');
+            toast.classList.remove('show', 'success', 'error', 'info');
+        }
+        
+        // Filter functionality
+        function setupFilters() {
+            const dateRangeSelect = document.getElementById('dateRange');
+            const customDateRange = document.getElementById('customDateRange');
+            const startDate = document.getElementById('startDate');
+            const endDate = document.getElementById('endDate');
+            
+            // Set default dates for custom range
+            const today = new Date();
+            const thirtyDaysAgo = new Date();
+            thirtyDaysAgo.setDate(today.getDate() - 30);
+            
+            startDate.value = thirtyDaysAgo.toISOString().split('T')[0];
+            endDate.value = today.toISOString().split('T')[0];
+            
+            dateRangeSelect.addEventListener('change', function() {
+                if (this.value === 'custom') {
+                    customDateRange.style.display = 'flex';
+                } else {
+                    customDateRange.style.display = 'none';
+                    applyFilters();
+                }
+            });
+            
+            startDate.addEventListener('change', applyFilters);
+            endDate.addEventListener('change', applyFilters);
+            
+            document.getElementById('itemType').addEventListener('change', applyFilters);
+        }
+        
+        function applyFilters() {
+            const dateRange = document.getElementById('dateRange').value;
+            const itemType = document.getElementById('itemType').value;
+            
+            let dateText = '';
+            if (dateRange === 'custom') {
+                const startDate = document.getElementById('startDate').value;
+                const endDate = document.getElementById('endDate').value;
+                dateText = `from ${formatDate(startDate)} to ${formatDate(endDate)}`;
+            } else {
+                dateText = `for the last ${dateRange} days`;
+            }
+            
+            showToast('Filters Applied', `Showing ${itemType} data ${dateText}`, 'info');
+            
+            // Simulate API call to get filtered data
+            simulateDataRefresh();
+        }
+        
+        function formatDate(dateString) {
+            const options = { year: 'numeric', month: 'short', day: 'numeric' };
+            return new Date(dateString).toLocaleDateString(undefined, options);
+        }
+        
+        function simulateDataRefresh() {
+            // Show loading state on charts
+            document.querySelectorAll('.chart-card').forEach(card => {
+                card.style.opacity = '0.7';
+            });
+            
+            // Simulate API delay
+            setTimeout(() => {
+                // Update charts with new random data
+                if (consumptionChart) {
+                    consumptionChart.data.datasets.forEach(dataset => {
+                        dataset.data = dataset.data.map(() => Math.floor(Math.random() * 50) + 30);
+                    });
+                    consumptionChart.update();
+                }
+                
+                if (distributionChart) {
+                    const newData = [
+                        Math.floor(Math.random() * 30) + 50, // Tea 50-80%
+                        Math.floor(Math.random() * 20) + 20, // Coffee 20-40%
+                        Math.floor(Math.random() * 15) + 5   // Biscuits 5-20%
+                    ];
+                    
+                    // Normalize to 100%
+                    const total = newData.reduce((a, b) => a + b, 0);
+                    distributionChart.data.datasets[0].data = newData.map(value => 
+                        Math.round((value / total) * 100)
+                    );
+                    distributionChart.update();
+                }
+                
+                // Update KPI cards with new random data
+                document.querySelectorAll('.kpi-card .number').forEach((element, index) => {
+                    if (index === 0) {
+                        // Avg Daily Usage
+                        element.textContent = Math.floor(Math.random() * 30) + 80;
+                    } else if (index === 2) {
+                        // Total This Month
+                        element.textContent = (Math.floor(Math.random() * 1000) + 2500).toLocaleString();
+                    }
+                });
+                
+                // Remove loading state
+                document.querySelectorAll('.chart-card').forEach(card => {
+                    card.style.opacity = '1';
+                });
+                
+                showToast('Data Updated', 'Reports refreshed with latest data', 'success');
+            }, 1500);
+        }
+        
+        // Export functionality
+        function setupExport() {
+            const exportBtn = document.getElementById('exportCSV');
+            
+            exportBtn.addEventListener('click', function() {
+                this.classList.add('loading');
+                
+                // Simulate export process
+                setTimeout(() => {
+                    this.classList.remove('loading');
+                    showToast('Export Complete', 'CSV file has been downloaded successfully', 'success');
+                    
+                    // In a real app, this would trigger a file download
+                    // For demo purposes, we'll just show a notification
+                }, 2000);
+            });
+        }
+        
+        // Schedule functionality
+        function setupSchedule() {
+            const scheduleToggle = document.getElementById('scheduleToggle');
+            const scheduleConfig = document.getElementById('scheduleConfig');
+            
+            scheduleToggle.addEventListener('click', function() {
+                this.classList.toggle('active');
+                
+                if (this.classList.contains('active')) {
+                    scheduleConfig.classList.add('expanded');
+                    showToast('Scheduling Enabled', 'Monthly reports will be sent automatically', 'success');
+                } else {
+                    scheduleConfig.classList.remove('expanded');
+                    showToast('Scheduling Disabled', 'Monthly reports will not be sent', 'info');
+                }
+            });
+        }
+        
+        // Initialize everything when DOM is loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            initCharts();
+            setupFilters();
+            setupExport();
+            setupSchedule();
+
+            // Close toast when clicked
+            document.getElementById('toastClose').addEventListener('click', hideToast);
+
+            // Set up chart action buttons
+            document.querySelectorAll('.chart-action-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    if (this.querySelector('.fa-expand')) {
+                        showToast('Feature Coming Soon', 'Fullscreen charts will be available in the next update', 'info');
+                    } else if (this.querySelector('.fa-download')) {
+                        showToast('Chart Downloaded', 'Chart image has been saved to your device', 'success');
+                    }
+                });
+            });
+
+            // Set up notification button
+            document.querySelector('.notification-btn').addEventListener('click', function() {
+                showToast('Notifications', 'You have no new notifications', 'info');
+            });
+        });
+
+        function goBack() {
+            // Navigate back to admin dashboard
+            window.location.href = 'pantry-admin-dashboard.html';
+        }
+    </script>
+</body>
+</html>
